@@ -1,9 +1,11 @@
 from collections import defaultdict
 import csv
+import math
 from pathlib import Path
 import matplotlib.pyplot as plt
 
 DIRECTORIO_SCRIPT = Path(__file__).resolve().parent
+UMBRAL_ZSCORE = 3
 
 '''
 Este archivo contiene el codigo para crear los graficos a partir de los tiempos empiricos recolectados.
@@ -41,6 +43,41 @@ def leer_tiempos(nombre_archivo):
         print(f"[AVISO] No se encontró el archivo '{nombre_archivo}'. Asegúrate de que esté en la misma carpeta.")
 
     return dict(mediciones)
+
+
+def filtrar_tiempos_atipicos(mediciones):
+    mediciones_filtradas = {}
+
+    for n, tiempos in mediciones.items():
+        if len(tiempos) < 3:
+            mediciones_filtradas[n] = tiempos.copy()
+            continue
+
+        media = sum(tiempos) / len(tiempos)
+        desviacion_estandar = math.sqrt(
+            sum((tiempo - media) ** 2 for tiempo in tiempos) / len(tiempos)
+        )
+
+        if desviacion_estandar == 0:
+            mediciones_filtradas[n] = tiempos.copy()
+            continue
+
+        tiempos_validos = [
+            tiempo
+            for tiempo in tiempos
+            if abs((tiempo - media) / desviacion_estandar) < UMBRAL_ZSCORE
+        ]
+        cantidad_descartada = len(tiempos) - len(tiempos_validos)
+
+        if cantidad_descartada:
+            print(
+                f"[AVISO] Para n={n} se excluyeron {cantidad_descartada} "
+                f"medicion(es) con |z| >= {UMBRAL_ZSCORE}."
+            )
+
+        mediciones_filtradas[n] = tiempos_validos
+
+    return mediciones_filtradas
 
 
 def calcular_estadisticas(mediciones):
@@ -90,8 +127,6 @@ def graficar(estadisticas):
     ax.set_xlabel("n")
     ax.set_ylabel("Tiempo promedio (ns)")
     ax.grid(True, which="both", linestyle="--", linewidth=0.5)
-
-    ax.set_yscale("log")
 
     ax.legend()
     plt.tight_layout()
@@ -218,6 +253,7 @@ def mostrar_tabla_desviaciones(desviaciones):
 # ---- Uso principal ----
 if __name__ == "__main__":
     mediciones = leer_tiempos(DIRECTORIO_SCRIPT / "tiempos_empiricos.csv")
+    mediciones = filtrar_tiempos_atipicos(mediciones)
 
     estadisticas = calcular_estadisticas(mediciones)
     desviaciones = desviaciones_absolutas(mediciones, estadisticas)
