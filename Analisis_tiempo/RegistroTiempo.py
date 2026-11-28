@@ -12,7 +12,8 @@ Se realiza el registro de tiempos de ejecución a partir de tests
 '''
 
 def registrar_tiempos():
-    tamanios = [0, 10, 100, 500, 1000, 5000, 10000, 50000]
+    max = 10000
+    tamanios = list(range(0, max+1, 50))
     repeticiones = 10
     resultados = []
 
