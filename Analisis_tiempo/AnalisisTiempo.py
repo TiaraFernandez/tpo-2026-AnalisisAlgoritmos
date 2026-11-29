@@ -135,10 +135,10 @@ def graficar(estadisticas):
 
 
 def mostrar_tabla(estadisticas):
-    n_values = sorted(set(estadisticas))
+    n_values = sorted(n for n in estadisticas if n % 1000 == 0)
 
     if not n_values:
-        print("[ERROR] No hay datos para mostrar en la tabla.")
+        print("[ERROR] No hay tamaños múltiplos de 100 para mostrar en la tabla.")
         return
 
     filas = []
@@ -183,10 +183,10 @@ def mostrar_tabla(estadisticas):
     plt.close()
 
 def mostrar_tabla_desviaciones(desviaciones):
-    n_values = sorted(desviaciones)
+    n_values = sorted(n for n in desviaciones if n % 1000 == 0)
 
     if not n_values:
-        print("[ERROR] No hay datos.")
+        print("[ERROR] No hay tamaños múltiplos de 100 para mostrar en la tabla.")
         return
 
     cantidad_ejecuciones = max(
@@ -244,7 +244,7 @@ def mostrar_tabla_desviaciones(desviaciones):
 
     plt.tight_layout()
     plt.savefig(
-        DIRECTORIO_SCRIPT / "tabla_error_absoluto.png",
+        DIRECTORIO_SCRIPT / "tabla_desviacion_absoluta.png",
         dpi=150,
         bbox_inches="tight"
     )
