@@ -14,7 +14,7 @@ def ruta_mas_barata(costos):
         for i in range(1, n):
             costo_previo, origen = mejor[i-1], i-1
         
-            if i - 2 >= 0:
+            if i >= 2:
                 costo_previo, origen = min(
                     (costo_previo, origen),
                     (mejor[i-2], i-2)
